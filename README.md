@@ -33,6 +33,30 @@ uv run codex-to-claude login
 
 Tokens are saved to `~/.config/codex-to-claude/auth.json` (mode 600).
 
+### Sharing tokens with the Codex CLI
+
+If you already use the Codex CLI in ChatGPT mode, you can re-use its
+existing OAuth tokens at `~/.codex/auth.json` instead of running this
+proxy's `login` separately:
+
+```bash
+uv run codex-to-claude serve --auth-file ~/.codex/auth.json
+uv run codex-to-claude models --auth-file ~/.codex/auth.json
+```
+
+The proxy auto-detects that path and reads/writes Codex CLI's nested
+`{tokens: {access_token, refresh_token, id_token, account_id}, OPENAI_API_KEY,
+auth_mode, last_refresh}` shape, preserving Codex CLI's surrounding fields on
+every refresh so both clients stay in sync via one token file.
+
+Token *refreshes* (using the existing `refresh_token`) happen automatically
+and are written back through the same adapter, so Codex CLI continues to
+work after the proxy refreshes. The `login` subcommand — which mints fresh
+tokens through a full browser OAuth flow — is deliberately refused against
+`~/.codex/auth.json` to avoid clobbering Codex CLI's auth file shape. If
+the refresh token itself expires (full re-login required), run `codex
+login` instead.
+
 ## Run the proxy
 
 ```bash

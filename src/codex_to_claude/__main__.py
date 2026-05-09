@@ -9,8 +9,8 @@ from pathlib import Path
 
 import uvicorn
 
-from ._codex_oauth import CLIENT_VER, DEFAULT_AUTH_PATH, AuthManager, cmd_login
-from .auth import init_auth
+from ._codex_oauth import CLIENT_VER, DEFAULT_AUTH_PATH, cmd_login
+from .auth import init_auth, is_codex_cli_path, make_auth_manager
 from .config import (
     DEFAULT_MODEL_MAP,
     DEFAULT_REASONING_BUCKETS,
@@ -64,7 +64,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def cmd_models(auth_file: Path) -> int:
-    auth = AuthManager(path=auth_file)
+    auth = make_auth_manager(auth_file)
     auth.ensure_valid()
     client = auth.make_client()
     raw = client.models.with_raw_response.list(extra_query={"client_version": CLIENT_VER})
@@ -121,6 +121,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "login":
+        if is_codex_cli_path(args.auth_file):
+            print(
+                f"Refusing to overwrite codex CLI's auth file at {args.auth_file}.\n"
+                "Use codex CLI's own login (`codex login`) to refresh those tokens,\n"
+                "or pass --auth-file with a different path to mint a separate token store.",
+                file=sys.stderr,
+            )
+            return 1
         cmd_login(auth_path=args.auth_file)
         return 0
     if args.command == "models":
