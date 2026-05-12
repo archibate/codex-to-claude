@@ -72,7 +72,7 @@ login` instead.
 ## Run the proxy
 
 ```bash
-codex-to-claude serve              # listens on http://127.0.0.1:8765
+codex-to-claude serve              # listens on http://127.0.0.1:48065
 codex-to-claude serve --port 8000  # custom port
 codex-to-claude serve --verbose    # log every Responses payload + SSE event
 ```
@@ -80,7 +80,7 @@ codex-to-claude serve --verbose    # log every Responses payload + SSE event
 ## Point Claude Code at it
 
 ```bash
-ANTHROPIC_BASE_URL=http://127.0.0.1:8765 \
+ANTHROPIC_BASE_URL=http://127.0.0.1:48065 \
 ANTHROPIC_AUTH_TOKEN=dummy \
 claude
 ```
@@ -105,7 +105,7 @@ appear in the list, and some listed slugs may be gated. Probe a slug
 directly before relying on it:
 
 ```bash
-curl -s http://127.0.0.1:8765/v1/messages \
+curl -s http://127.0.0.1:48065/v1/messages \
   -H 'content-type: application/json' \
   -d '{"model":"<slug>","max_tokens":8,"messages":[{"role":"user","content":"OK"}]}'
 ```
@@ -188,7 +188,7 @@ After `login` and `serve`:
 
 ```bash
 # Non-streaming hello
-curl -s http://127.0.0.1:8765/v1/messages \
+curl -s http://127.0.0.1:48065/v1/messages \
   -H 'content-type: application/json' \
   -d '{
     "model":"claude-sonnet-4-6",
@@ -197,7 +197,7 @@ curl -s http://127.0.0.1:8765/v1/messages \
   }' | jq .
 
 # Streaming
-curl -N http://127.0.0.1:8765/v1/messages \
+curl -N http://127.0.0.1:48065/v1/messages \
   -H 'content-type: application/json' \
   -d '{
     "model":"claude-sonnet-4-6",
@@ -207,7 +207,7 @@ curl -N http://127.0.0.1:8765/v1/messages \
   }'
 
 # Then connect Claude Code:
-ANTHROPIC_BASE_URL=http://127.0.0.1:8765 ANTHROPIC_AUTH_TOKEN=dummy claude
+ANTHROPIC_BASE_URL=http://127.0.0.1:48065 ANTHROPIC_AUTH_TOKEN=dummy claude
 ```
 
 ## Tests

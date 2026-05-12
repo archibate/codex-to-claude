@@ -83,7 +83,7 @@ def map_model(requested: str, model_map: dict[str, str], default: str) -> str:
 @dataclass
 class Settings:
     host: str = "127.0.0.1"
-    port: int = 8765
+    port: int = 48065
     auth_file: Path = DEFAULT_AUTH_PATH
     default_model: str = "gpt-5.5"
     model_map: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_MODEL_MAP))
