@@ -15,20 +15,32 @@ Anthropic's API.
 > Terms of Service. **Personal, local use only.** Don't expose this on a
 > network or share the proxy.
 
-## Install
+## Quick start
+
+If you already have Codex CLI login:
 
 ```bash
-git clone <this-repo> codex-to-claude
-cd codex-to-claude
-uv sync
+uvx --from git+https://github.com/archibate/codex-to-claude codex-to-claude serve --auth-file ~/.codex/auth.json
 ```
 
-## Login
-
-Browser-based PKCE OAuth (a tab will open against `auth.openai.com`):
+Otherwise:
 
 ```bash
-uv run codex-to-claude login
+# One-line install and login
+uvx --from git+https://github.com/archibate/codex-to-claude codex-to-claude login
+
+# Start the proxy
+uvx --from git+https://github.com/archibate/codex-to-claude codex-to-claude serve
+```
+
+Or if you prefer to clone:
+
+```bash
+git clone https://github.com/archibate/codex-to-claude
+cd codex-to-claude
+uv sync
+source .venv/bin/activate
+codex-to-claude login
 ```
 
 Tokens are saved to `~/.config/codex-to-claude/auth.json` (mode 600).
@@ -40,8 +52,8 @@ existing OAuth tokens at `~/.codex/auth.json` instead of running this
 proxy's `login` separately:
 
 ```bash
-uv run codex-to-claude serve --auth-file ~/.codex/auth.json
-uv run codex-to-claude models --auth-file ~/.codex/auth.json
+codex-to-claude serve --auth-file ~/.codex/auth.json
+codex-to-claude models --auth-file ~/.codex/auth.json
 ```
 
 The proxy auto-detects that path and reads/writes Codex CLI's nested
@@ -60,9 +72,9 @@ login` instead.
 ## Run the proxy
 
 ```bash
-uv run codex-to-claude serve              # listens on http://127.0.0.1:8765
-uv run codex-to-claude serve --port 8000  # custom port
-uv run codex-to-claude serve --verbose    # log every Responses payload + SSE event
+codex-to-claude serve              # listens on http://127.0.0.1:8765
+codex-to-claude serve --port 8000  # custom port
+codex-to-claude serve --verbose    # log every Responses payload + SSE event
 ```
 
 ## Point Claude Code at it
@@ -105,7 +117,7 @@ with `--model-map` or `--default-model`.
 Override:
 
 ```bash
-uv run codex-to-claude serve \
+codex-to-claude serve \
   --default-model gpt-5.2 \
   --model-map "claude-opus=gpt-5.2,claude-sonnet=gpt-5.2,claude-haiku=gpt-5.2"
 ```
@@ -116,7 +128,7 @@ If the requested model already looks like a WHAM slug (`gpt-*`, `codex-*`,
 List the slugs your account can see:
 
 ```bash
-uv run codex-to-claude models
+codex-to-claude models
 ```
 
 ## Reasoning / thinking
@@ -201,9 +213,8 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8765 ANTHROPIC_AUTH_TOKEN=dummy claude
 ## Tests
 
 ```bash
-uv sync                # installs dev deps (pytest, pytest-asyncio)
-uv run pytest          # 32 offline tests; no live WHAM call
-uv run pytest -v
+uv sync       # installs dev deps (pytest, pytest-asyncio)
+uv run pytest # 32 offline tests; no live WHAM call
 ```
 
 The suite covers the request translator, non-stream response translator,
@@ -215,7 +226,7 @@ client at it.
 
 ## Troubleshooting
 
-- **`No auth at ...` on serve** — run `uv run codex-to-claude login` first.
+- **`No auth at ...` on serve** — run `codex-to-claude login` first.
 - **HTTP 401 from WHAM** — the proxy auto-refreshes once on 401; if it
   persists, the refresh token is dead, run `login` again.
 - **`stop_sequences` stops working** — WHAM doesn't support stop sequences;
